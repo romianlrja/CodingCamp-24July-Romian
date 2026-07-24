@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <div class="brand">
+                    <svg class="brand-icon" viewBox="0 0 28 28" fill="none">
+                        <rect width="28" height="28" rx="8" fill="#111"/>
+                        <path d="M8 18L12 10L16 15L19 12L22 18H8Z" fill="white" opacity="0.9"/>
+                    </svg>
+                    <span>Expense</span>
+                </div>
+                <nav class="nav">
+                    <a href="#" class="nav-item active" data-view="overview">
+                        <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="2" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="11" y="2" width="7" height="7" rx="1.5" fill="currentColor" opacity=".4"/><rect x="2" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity=".4"/><rect x="11" y="11" width="7" height="7" rx="1.5" fill="currentColor" opacity=".4"/></svg>
+                        Overview
+                    </a>
+                    <a href="#" class="nav-item" data-view="transactions">
+                        <svg viewBox="0 0 20 20" fill="none"><path d="M4 10h12M4 6h8M4 14h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        Transactions
+                    </a>
+                </nav>
+            </div>
+            <div class="sidebar-bottom">
+                <div class="avatar-row">
+                    <div class="avatar">A</div>
+                    <div class="avatar-info">
+                        <span class="avatar-name">Account</span>
+                        <span class="avatar-sub">Personal</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+
+            <!-- Page Header -->
+            <header class="page-header">
+                <div>
+                    <p class="page-eyebrow" id="current-date"></p>
+                    <h1 class="page-title" id="page-title">Overview</h1>
+                </div>
+                <button class="icon-btn" aria-label="Notifications">
+                    <svg viewBox="0 0 20 20" fill="none"><path d="M10 2a6 6 0 00-6 6v2.5L2.5 13h15L16 10.5V8a6 6 0 00-6-6zM8 15a2 2 0 004 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+            </header>
+
+            <!-- ══ VIEW: OVERVIEW ══════════════════════════════════════ -->
+            <div id="view-overview" class="view">
+
+                <!-- Metrics Row -->
+                <section class="metrics">
+                    <div class="metric-card">
+                        <p class="metric-label">Total Spent</p>
+                        <p class="metric-value" id="total-balance">$0.00</p>
+                        <p class="metric-sub" id="tx-count-stat">0 transactions</p>
+                    </div>
+                    <div class="metric-card metric-accent">
+                        <p class="metric-label">Largest Item</p>
+                        <p class="metric-value" id="biggest-expense">—</p>
+                        <p class="metric-sub" id="biggest-name">No data</p>
+                    </div>
+                    <div class="metric-card">
+                        <p class="metric-label">Top Category</p>
+                        <p class="metric-value" id="top-category">—</p>
+                        <p class="metric-sub" id="top-category-amount">$0.00 total</p>
+                    </div>
+                </section>
+
+                <!-- Bottom Grid -->
+                <div class="bottom-grid">
+
+                    <!-- Left col: Form + mini list -->
+                    <div class="left-col">
+
+                        <!-- Add Transaction -->
+                        <section class="panel">
+                            <p class="panel-label">New Transaction</p>
+                            <form id="transaction-form" autocomplete="off">
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label for="item-name">Item</label>
+                                        <input type="text" id="item-name" placeholder="Coffee, Taxi…" required>
+                                    </div>
+                                    <div class="field">
+                                        <label for="item-amount">Amount</label>
+                                        <div class="input-prefix">
+                                            <span>$</span>
+                                            <input type="number" id="item-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field-row">
+                                    <div class="field">
+                                        <label for="item-category">Category</label>
+                                        <select id="item-category" required>
+                                            <option value="" disabled selected>Choose…</option>
+                                            <option value="Food">Food</option>
+                                            <option value="Transport">Transport</option>
+                                            <option value="Fun">Fun</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label>&nbsp;</label>
+                                        <button type="submit" class="btn-submit">Add Transaction</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </section>
+
+                        <!-- Recent (mini list on overview) -->
+                        <section class="panel panel-list">
+                            <div class="list-header">
+                                <p class="panel-label">Recent</p>
+                                <span class="badge" id="tx-count-badge">0</span>
+                            </div>
+                            <div id="overview-tx-list" class="tx-list"></div>
+                        </section>
+
+                    </div>
+
+                    <!-- Right col: Chart -->
+                    <div class="right-col">
+                        <section class="panel panel-chart">
+                            <p class="panel-label">Breakdown</p>
+                            <div class="chart-wrap">
+                                <canvas id="spendingChart"></canvas>
+                            </div>
+                            <div class="legend" id="chart-legend"></div>
+                        </section>
+                    </div>
+
+                </div>
+            </div><!-- /view-overview -->
+
+            <!-- ══ VIEW: TRANSACTIONS ════════════════════════════════ -->
+            <div id="view-transactions" class="view view-hidden">
+
+                <section class="panel">
+                    <div class="list-header tx-page-header">
+                        <div class="tx-page-meta">
+                            <span class="badge" id="tx-page-count">0</span>
+                            <span class="tx-page-total" id="tx-page-total">$0.00 total</span>
+                        </div>
+                        <div class="tx-filters">
+                            <select id="tx-filter-cat" class="filter-select">
+                                <option value="all">All Categories</option>
+                                <option value="Food">Food</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Fun">Fun</option>
+                            </select>
+                            <select id="tx-sort" class="filter-select">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                                <option value="highest">Highest amount</option>
+                                <option value="lowest">Lowest amount</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="tx-page-list" class="tx-list tx-list-full"></div>
+                </section>
+
+            </div><!-- /view-transactions -->
+
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
